@@ -76,6 +76,7 @@ def sample_pair_with_carry(d: int) -> Tuple[int, int]:
 def make_example(a: int, b: int) -> Dict:
     s = a + b
     cps = carry_positions(a, b)
+    prompt = f"{a} + {b}"
     return {
         "a": a,
         "b": b,
@@ -86,8 +87,10 @@ def make_example(a: int, b: int) -> Dict:
         "carry_any": len(cps) > 0,
         "carry_positions": cps,  # positions from the right (0 = ones place)
         "difficulty": "hard" if cps else "easy",
-        "prompt": f"{a} + {b} =",
+        "prompt": prompt,
         "answer": str(s),
+        "input": prompt,  # for w2s_lm.py compatibility
+        "target": str(s),  # for w2s_lm.py compatibility
     }
 
 def generate_dataset(n: int, min_digits: int, max_digits: int,
@@ -121,7 +124,7 @@ def write_jsonl(path: str, rows: List[Dict]):
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 def write_csv(path: str, rows: List[Dict]):
-    fields = ["a","b","sum","a_str","b_str","sum_str","carry_any","carry_positions","difficulty","prompt","answer"]
+    fields = ["a","b","sum","a_str","b_str","sum_str","carry_any","carry_positions","difficulty","prompt","answer","input","target"]
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
